@@ -1,0 +1,42 @@
+name: Build both apps
+on: [push, workflow_dispatch]
+
+jobs:
+  ps4:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Find the project
+        run: if [ ! -d ps4 ] && [ -d PkgBridge/ps4 ]; then mv PkgBridge/* .; fi
+      - uses: actions/setup-go@v5
+        with: { go-version: '1.22', cache: false }
+      - run: sudo apt-get update && sudo apt-get install -y clang lld llvm unzip
+      - name: Test the transfer logic
+        run: bash ps4/test/run.sh
+      - name: Build the PS4 SDK from source
+        run: bash tools/setup-sdk.sh
+      - name: Compile
+        run: bash ps4/build.sh
+      - name: Pack
+        run: |
+          curl -fsSLo build/pkgtool.zip https://github.com/maxton/LibOrbisPkg/releases/download/v0.2/PkgTool.Core-linux-x64-0.2.231.zip
+          unzip -qo build/pkgtool.zip -d build/pkgtool && chmod +x build/pkgtool/PkgTool.Core
+          docker run --rm -v "$PWD:/w" -w /w -e PKGTOOL=/w/build/pkgtool/PkgTool.Core ubuntu:20.04 \
+            bash -c 'apt-get update -qq && apt-get install -yqq libssl1.1 >/dev/null && bash ps4/pack.sh'
+      - uses: actions/upload-artifact@v4
+        with: { name: PkgBridge-PS4, path: dist/PkgBridge-PS4.pkg, if-no-files-found: error }
+
+  android:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Find the project
+        run: if [ ! -d ps4 ] && [ -d PkgBridge/ps4 ]; then mv PkgBridge/* .; fi
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.10.2' }
+      - run: cd android && gradle --no-daemon assembleDebug
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk PkgBridge-Android.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: PkgBridge-Android, path: PkgBridge-Android.apk, if-no-files-found: error }
