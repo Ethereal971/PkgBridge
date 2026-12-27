@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Must match the strings the PS4 app sends (try_switch in plat_ps4.c). -->
+    <usb-accessory manufacturer="PkgBridge" model="PS4" version="1.0" />
+</resources>
