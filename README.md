@@ -2,7 +2,7 @@
 
 <img src="ps4/sce_sys/icon0.png" alt="PkgBridge icon" width="128">
 
-Installs PS4 packages (.pkg) from an Android phone over a USB cable. No PC, no Wi-Fi, no root on the phone.
+Installs PS4 packages (.pkg) from an Android phone over a USB cable. Get rid of the hassle of using USB-Drives.
 For jailbroken PS4s running GoldHEN. Use it with homebrew and with backups of software you own.
 
 - `ps4/` – PS4 homebrew app (C)
@@ -10,8 +10,7 @@ For jailbroken PS4s running GoldHEN. Use it with homebrew and with backups of so
 
 ## Get the apps
 
-Open the **Actions** tab, click the newest run with a green tick, and download `PkgBridge-PS4` and `PkgBridge-Android`
-from the bottom of the page. You need to be signed in to GitHub.
+Get the .pkg and .apk from releases
 
 To build them yourself, fork this repository and run the same workflow. On a Linux PC, run
 `bash tools/setup-sdk.sh && bash ps4/build.sh`, then `ps4/pack.sh` for the .pkg. For Android, open the `android` folder
